@@ -6,14 +6,41 @@
 <title>متجري</title>
 <style>
   body{font-family:sans-serif;text-align:center;padding:30px;background:#f5f5f5}
-  a{display:block;padding:18px;margin:12px 0;font-size:20px;border-radius:12px;background:#0a7d55;color:#fff;text-decoration:none}
+  input,button,a{display:block;width:100%;box-sizing:border-box;padding:16px;margin:12px 0;font-size:18px;border-radius:12px;border:1px solid #ccc}
+  button,a{background:#0a7d55;color:#fff;border:0;text-decoration:none}
 </style>
 </head>
 <body>
   <h1>أهلاً فيك</h1>
-  <p>مين أنت؟</p>
-  <a href="#" onclick="alert('صفحة المشتري قريباً')">مشتري</a>
-  <a href="seller.html">بائع</a>
-  <a href="delivery.html">توصيل</a>
+  <a href="#" onclick="alert('صفحة المشتري قريباً')">أنا مشتري</a>
+  <p>بائع أو توصيل؟ اكتب كلمة السر</p>
+  <input id="code" placeholder="S-XXXXXXXX" dir="ltr" autocapitalize="characters">
+  <button onclick="login()">دخول</button>
+  <p id="msg"></p>
+<script>
+const URL_ = 'https://xjjwwfsmgkdxhtogrxdl.supabase.co';
+const KEY = 'sb_publishable_VY-TMWWNPwcRLTi2pexKvA_oejyam4q';
+
+async function login(){
+  const c = document.getElementById('code').value.trim();
+  const msg = document.getElementById('msg');
+  if(!c) return;
+  msg.textContent = 'عم نفحص...';
+  try{
+    const r = await fetch(URL_ + '/rest/v1/rpc/check_code', {
+      method: 'POST',
+      headers: {apikey: KEY, 'Content-Type': 'application/json'},
+      body: JSON.stringify({p_code: c})
+    });
+    if(!r.ok) throw new Error(r.status);
+    const role = await r.json();
+    if(!role){ msg.textContent = 'كلمة السر غلط'; return; }
+    localStorage.setItem('code', c);
+    location.href = role === 'seller' ? 'seller.html' : 'delivery.html';
+  }catch(e){
+    msg.textContent = 'صار خطأ: ' + e.message;
+  }
+}
+</script>
 </body>
 </html>
