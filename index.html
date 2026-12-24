@@ -6,19 +6,14 @@
 <title>متجري</title>
 <style>
   body{font-family:sans-serif;text-align:center;padding:30px;background:#f5f5f5}
-  button{display:block;width:100%;padding:18px;margin:12px 0;font-size:20px;border:0;border-radius:12px;background:#0a7d55;color:#fff}
+  a{display:block;padding:18px;margin:12px 0;font-size:20px;border-radius:12px;background:#0a7d55;color:#fff;text-decoration:none}
 </style>
 </head>
 <body>
   <h1>أهلاً فيك</h1>
-  <p id="msg">مين أنت؟</p>
-  <button onclick="pick('مشتري')">مشتري</button>
-  <button onclick="pick('بائع')">بائع</button>
-  <button onclick="pick('توصيل')">توصيل</button>
-  <script>
-    function pick(role){
-      document.getElementById('msg').textContent = 'اخترت: ' + role;
-    }
-  </script>
+  <p>مين أنت؟</p>
+  <a href="#" onclick="alert('صفحة المشتري قريباً')">مشتري</a>
+  <a href="seller.html">بائع</a>
+  <a href="delivery.html">توصيل</a>
 </body>
 </html>
