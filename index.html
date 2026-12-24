@@ -8,55 +8,62 @@
 *{box-sizing:border-box;font-family:sans-serif}
 body{margin:0;background:#f5f7ff;color:#172554;padding:14px 14px 90px}
 h2{margin:8px 0}
-input{width:100%;padding:14px;border:1px solid #dbe3ff;border-radius:16px;font-size:16px;margin:8px 0}
-button{border:0;border-radius:16px;background:#1e3a8a;color:#fff;padding:12px 16px;font-size:16px}
+input{width:100%;padding:14px;border:1px solid #dbe3ff;border-radius:16px;font-size:16px;margin-bottom:10px}
+button{border:0;border-radius:16px;background:#1e3a8a;color:#fff;padding:12px 16px;font-size:16px;cursor:pointer}
 .cats{display:flex;gap:8px;overflow-x:auto;padding:6px 0}
 .cats button{background:#fff;color:#172554;white-space:nowrap}
 .cats button.on{background:#f97316;color:#fff}
 .banner{background:#1e3a8a;color:#fff;border-radius:20px;padding:22px;margin:8px 0;font-size:20px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:#fff;border-radius:18px;overflow:hidden;text-align:center;padding-bottom:12px;box-shadow:0 2px 8px #0001}
+.card{background:#fff;border-radius:18px;overflow:hidden;text-align:center;padding-bottom:12px;cursor:pointer}
 .pic{font-size:54px;background:#ffedd5;padding:18px;margin-bottom:8px}
-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;padding:8px;gap:8px;box-shadow:0 -2px 8px #0001}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;padding:8px;gap:8px;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
 nav button{flex:1;background:#eef2ff;color:#1e3a8a}
-.row{background:#fff;border-radius:14px;padding:14px;margin:8px 0;display:flex;justify-content:space-between}
+.row{background:#fff;border-radius:14px;padding:14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
 </style>
 </head>
 <body>
 <div id="app"></div>
 <nav>
   <button onclick="home()">🏠 الرئيسية</button>
-  <button onclick="cartView()">🛒 السلة <b id="n">0</b></button
+  <button onclick="cartView()">🛒 السلة <b id="n">0</b></button>
 </nav>
 <script>
+const URL_ = 'https://supabase.co';
+const KEY = 'sb_publishable_VY-TMWWNPwcRLTi2pexKvA_oejyam4q';
+
 const stores = [
- {name:'سوبر ماركت النعمة',cat:'غذائيات',icon:'🛒',items:[['رز 1 كغ',150],['زيت 1 لتر',250],['سكر 1 كغ',100]]},
- {name:'مطعم الشام',cat:'مطاعم',icon:'🍗',items:[['شاورما دجاج',180],['دجاج مشوي مع رز',890],['حمص',90]]},
- {name:'مطعم الأمير',cat:'مطاعم',icon:'🍔',items:[['برغر',220],['بطاطا',80]]},
- {name:'ألبسة السلام',cat:'ألبسة',icon:'👕',items:[['قميص',600],['بنطلون',900]]}
+  {name:'سوبر ماركت النعمة',cat:'غذائيات',icon:'🛒',items:[['رز 1 كغ',150],['زيت 1 لتر',250],['سكر 1 كغ',100]]},
+  {name:'مطعم الشام',cat:'مطاعم',icon:'🍗',items:[['شاورما دجاج',180],['دجاج مشوي مع رز',890],['حمص',90]]},
+  {name:'مطعم الأمير',cat:'مطاعم',icon:'🍔',items:[['برغر',220],['بطاطا',80]]},
+  {name:'ألبسة السلام',cat:'ألبسة',icon:'👕',items:[['قميص',600],['بنطلون',900]]}
 ];
+
 let cat = 'الكل', cart = [], cur = null;
 const app = document.getElementById('app');
 
 function home(){
   app.innerHTML = '<h2>المتاجر</h2><input placeholder="🔍 ابحث عن متجر" oninput="list(this.value)">'
-  + '<div class="cats">' + ['الكل','غذائيات','مطاعم','ألبسة'].map(c =>
-    `<button class="${c===cat?'on':''}" onclick="cat='${c}';home()">${c}</button>`).join('') + '</div>'
-  + '<div class="banner">من محلات بلدك لباب بيتك 🚚</div><div class="grid" id="list"></div>';
+    + '<div class="cats">' + ['الكل','غذائيات','مطاعم','ألبسة'].map(c =>
+      `<button class="${c===cat?'on':''}" onclick="cat='${c}';home()">${c}</button>`).join('') + '</div>'
+    + '<div class="banner">🚚 من محلات بلدك لباب بيتك</div><div class="grid" id="list"></div>';
   list('');
 }
+
 function list(q){
   document.getElementById('list').innerHTML = stores.map((s,i) =>
     (cat==='الكل'||s.cat===cat) && s.name.includes(q) ?
-    `<div class="card" onclick="openStore(${i})"><div class="pic">${s.icon}</div><b>${s.name}</b></div>` : '').join('');
+    `<div class="card" onclick="openStore(${i})"><div class="pic">${s.icon}</div><b>${s.name}</b><br><small>${s.cat}</small></div>` : ''
+  ).join('');
 }
+
 function openStore(i){
   cur = i;
   const s = stores[i];
-  app.innerHTML = `<button onclick="home()">→ رجوع</button><h2>${s.name}</h2><div class="grid">`
-  + s.items.map((p,j) => `<div class="card"><div class="pic">${s.icon}</div><b>${p[0]}</b><p>${p[1]} ل.س</p><button onclick="add(${j})">＋ أضف</button></div>`).join('')
-  + '</div>';
+  app.innerHTML = `<button onclick="home()">← رجوع</button><h2>${s.name}</h2>`
+    + s.items.map((p,j) => `<div class="row"><div><b>${p[0]}</b><br>${p[1]} ل.س</div><button onclick="add(${j})">+ أضف</button></div>`).join('');
 }
+
 function add(j){
   const s = stores[cur];
   if(cart.length && cart[0].store !== s.name){
@@ -66,38 +73,60 @@ function add(j){
   cart.push({store:s.name, name:s.items[j][0], price:s.items[j][1]});
   count();
 }
+
 function count(){ document.getElementById('n').textContent = cart.length; }
+
 function cartView(){
-  if(!cart.length){ app.innerHTML = '<h2>السلة فاضية</h2>'; return; }
+  if(!cart.length){ app.innerHTML = '<h2>السلة فارغة 🛒</h2>'; return; }
   const total = cart.reduce((t,x) => t + x.price, 0);
-  app.innerHTML = `<h2>${cart[0].store}</h2>`
-  + cart.map((x,i) => `<div class="row"><span>${x.name} - ${x.price}</span><span onclick="cart.splice(${i},1);count();cartView()">❌</span></div>`).join('')
-  + `<h2>المجموع: ${total} ل.س</h2><input id="addr" placeholder="عنوان التوصيل"><button onclick="order()">تأكيد الطلب</button>`;
+  app.innerHTML = `<h2>طلبك من: ${cart[0].store}</h2>`
+    + cart.map((x,i) => `<div class="row"><span>${x.name} (${x.price} ل.س)</span><button style="background:#ef4444" onclick="cart.splice(${i},1);count();cartView()">حذف</button></div>`).join('')
+    + `<h2>المجموع: ${total} ل.س</h2>`
+    + `<input id="cname" placeholder="الاسم الكامل">`
+    + `<input id="cphone" type="tel" placeholder="رقم الهاتف (واتساب / اتصال)">`
+    + `<input id="addr" placeholder="العنوان بالتفصيل (الجيزة، الحي، أقرب علامة)">`
+    + `<button id="sendBtn" style="width:100%;background:#16a34a" onclick="order(${total})">✅ إرسال الطلب الآن</button>`;
 }
-function order(){
-  if(!document.getElementById('addr').value.trim()){ alert('اكتب العنوان'); return; }
-  alert('هاد طلب تجريبي، لسا ما بيوصل للمحل');
-}
-function account(){
-  app.innerHTML = '<h2>دخول أصحاب المحلات والتوصيل</h2><input id="code" dir="ltr" placeholder="كلمة السر"><button onclick="login()">دخول</button><p id="msg"></p>';
-}
-async function login(){
-  const c = document.getElementById('code').value.trim();
-  const msg = document.getElementById('msg');
-  if(!c) return;
-  msg.textContent = 'عم نفحص...';
-  try{
-    const r = await fetch('https://xjjwwfsmgkdxhtogrxdl.supabase.co/rest/v1/rpc/check_code', {
-      method:'POST',
-      headers:{apikey:'sb_publishable_VY-TMWWNPwcRLTi2pexKvA_oejyam4q','Content-Type':'application/json'},
-      body:JSON.stringify({p_code:c})
+
+async function order(total){
+  const name = document.getElementById('cname').value.trim();
+  const phone = document.getElementById('cphone').value.trim();
+  const address = document.getElementById('addr').value.trim();
+  if(!name || !phone || !address){ alert('يرجى تعبئة الاسم ورقم الهاتف والعنوان!'); return; }
+
+  const btn = document.getElementById('sendBtn');
+  btn.disabled = true;
+  btn.textContent = 'جاري إرسال طلبك...';
+
+  try {
+    const r = await fetch(URL_ + '/rest/v1/orders', {
+      method: 'POST',
+      headers: {
+        'apikey': KEY,
+        'Authorization': 'Bearer ' + KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        store_name: cart[0].store,
+        customer_name: name,
+        phone: phone,
+        address: address,
+        items: cart,
+        total: total
+      })
     });
-    if(!r.ok) throw new Error(r.status);
-    const role = await r.json();
-    if(!role){ msg.textContent = 'كلمة السر غلط'; return; }
-    location.href = role === 'seller' ? 'seller.html' : 'delivery.html';
-  }catch(e){ msg.textContent = 'صار خطأ: ' + e.message; }
+    if(!r.ok) throw new Error('فشل الإرسال');
+    alert('🎉 تم استلام طلبك بنجاح! سيتواصل معك المندوب قريباً.');
+    cart = [];
+    count();
+    home();
+  } catch(e) {
+    alert('صار خطأ أثناء إرسال الطلب، حاول مرة ثانية.');
+    btn.disabled = false;
+    btn.textContent = '✅ إرسال الطلب الآن';
+  }
 }
+
 home();
 </script>
 </body>
