@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<body style="font-family:sans-serif;padding:20px">
+<h2>صفحة البائع</h2>
+<input id="n" placeholder="اسم المنتج">
+<input id="p" type="number" placeholder="السعر">
+<button onclick="add()">إضافة</button>
+<ul id="list"></ul>
+<a href="index.html">رجوع</a>
+<script>
+let items = JSON.parse(localStorage.getItem('items') || '[]');
+function show(){
+  list.innerHTML = '';
+  items.forEach(i => {
+    let li = document.createElement('li');
+    li.textContent = i.n + ' - ' + i.p;
+    list.appendChild(li);
+  });
+}
+function add(){
+  if(!n.value || !p.value) return;
+  items.push({n:n.value, p:p.value});
+  localStorage.setItem('items', JSON.stringify(items));
+  n.value = p.value = '';
+  show();
+}
+show();
+</script>
+</body>
+</html>
