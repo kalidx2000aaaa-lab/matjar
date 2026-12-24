@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>متجري</title>
+<style>
+  body{font-family:sans-serif;text-align:center;padding:30px;background:#f5f5f5}
+  button{display:block;width:100%;padding:18px;margin:12px 0;font-size:20px;border:0;border-radius:12px;background:#0a7d55;color:#fff}
+</style>
+</head>
+<body>
+  <h1>أهلاً فيك</h1>
+  <p id="msg">مين أنت؟</p>
+  <button onclick="pick('مشتري')">مشتري</button>
+  <button onclick="pick('بائع')">بائع</button>
+  <button onclick="pick('توصيل')">توصيل</button>
+  <script>
+    function pick(role){
+      document.getElementById('msg').textContent = 'اخترت: ' + role;
+    }
+  </script>
+</body>
+</html>
