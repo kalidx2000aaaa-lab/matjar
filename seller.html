@@ -1,32 +1,73 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<body style="font-family:sans-serif;padding:20px">
-<h2>صفحة البائع</h2>
-<input id="n" placeholder="اسم المنتج">
-<input id="p" type="number" placeholder="السعر">
-<button onclick="add()">إضافة</button>
-<ul id="list"></ul>
-<a href="index.html">رجوع</a>
+<title>لوحة البائع</title>
+<style>
+*{box-sizing:border-box;font-family:sans-serif}
+body{margin:0;background:#f1f5f9;padding:16px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 6px rgba(0,0,0,.05)}
+.badge{background:#fef08a;color:#854d0e;padding:4px 10px;border-radius:8px;font-size:13px;font-weight:bold}
+.badge.ready{background:#bbf7d0;color:#166534}
+button{border:0;border-radius:12px;padding:10px 14px;font-size:15px;cursor:pointer;background:#16a34a;color:#fff;width:100%;margin-top:10px}
+.out{background:#ef4444;width:auto;margin:0;padding:8px 12px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="top">
+  <h2>📦 طلبات المتجر</h2>
+  <button class="out" onclick="logout()">خروج</button>
+</div>
+<div id="orders">جاري تحميل الطلبات...</div>
+
 <script>
-let items = JSON.parse(localStorage.getItem('items') || '[]');
-function show(){
-  list.innerHTML = '';
-  items.forEach(i => {
-    let li = document.createElement('li');
-    li.textContent = i.n + ' - ' + i.p;
-    list.appendChild(li);
+if(localStorage.getItem('staff_role') !== 'seller') location.href = 'staff.html';
+
+const URL_ = 'https://supabase.co';
+const KEY = 'sb_publishable_VY-TMWWNPwcRLTi2pexKvA_oejyam4q';
+
+async function loadOrders(){
+  try{
+    const r = await fetch(URL_ + '/rest/v1/orders?order=id.desc', {
+      headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY }
+    });
+    const data = await r.json();
+    const box = document.getElementById('orders');
+    if(!data.length){ box.innerHTML = '<p>لا توجد طلبات حالياً.</p>'; return; }
+    box.innerHTML = data.map(o => `
+      <div class="card">
+        <div style="display:flex;justify-content:space-between">
+          <b>#${o.id} - ${o.store_name}</b>
+          <span class="badge ${o.status!=='جديد'?'ready':''}">${o.status}</span>
+        </div>
+        <p>👤 <b>الزبون:</b> ${o.customer_name} | 📞 <a href="tel:${o.phone}">${o.phone}</a></p>
+        <p>📍 <b>العنوان:</b> ${o.address}</p>
+        <div style="background:#f8fafc;padding:10px;border-radius:10px;margin:8px 0">
+          ${o.items.map(i => `<div>• ${i.name} (${i.price} ل.س)</div>`).join('')}
+          <hr style="border:0;border-top:1px solid #e2e8f0">
+          <b>المجموع: ${o.total} ل.س</b>
+        </div>
+        ${o.status === 'جديد' ? `<button onclick="setReady(${o.id})">✅ الطلب جاهز للاستلام من التوصيل</button>` : ''}
+      </div>
+    `).join('');
+  }catch(e){ document.getElementById('orders').textContent = 'خطأ في التحميل'; }
+}
+
+async function setReady(id){
+  await fetch(URL_ + '/rest/v1/orders?id=eq.' + id, {
+    method: 'PATCH',
+    headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status: 'جاهز للتوصيل' })
   });
+  loadOrders();
 }
-function add(){
-  if(!n.value || !p.value) return;
-  items.push({n:n.value, p:p.value});
-  localStorage.setItem('items', JSON.stringify(items));
-  n.value = p.value = '';
-  show();
-}
-show();
+
+function logout(){ localStorage.clear(); location.href = 'staff.html'; }
+
+loadOrders();
+setInterval(loadOrders, 10000);
 </script>
 </body>
 </html>
